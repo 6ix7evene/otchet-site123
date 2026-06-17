@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Отчёт</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #111827;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-strong: #2563eb;
+      --border: rgba(148, 163, 184, 0.35);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --error: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1d4ed8 0, transparent 55%),
+                  radial-gradient(circle at bottom right, #059669 0, transparent 55%),
+                  var(--bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+      border-radius: 28px;
+      padding: 18px 16px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(22px);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .card {
+        padding: 28px 30px 26px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+      font-size: 0.72rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+    }
+
+    .content-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    @media (min-width: 840px) {
+      .content-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 20px;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.15), transparent 55%),
+                  linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.96));
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        120deg,
+        rgba(148, 163, 184, 0.18) 0,
+        transparent 18%,
+        transparent 82%,
+        rgba(148, 163, 184, 0.14) 100%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .panel-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .panel-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    label span {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .field-note {
+      font-size: 0.7rem;
+      color: rgba(148, 163, 184, 0.85);
+    }
+
+    input[type="text"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, transform 0.06s ease;
+    }
+
+    textarea {
+      border-radius: 14px;
+      min-height: 154px;
+      max-height: 260px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      padding: 10px 11px;
+      background: radial-gradient(circle at top, rgba(37, 99, 235, 0.12), transparent 60%),
+                  rgba(15, 23, 42, 0.96);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(148, 163, 184, 0.8);
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3), 0 0 0 10px rgba(37, 99, 235, 0.15);
+      background: rgba(15, 23, 42, 0.96);
+      transform: translateY(-0.5px);
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .inline-group > * {
+      flex: 1;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .footer-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.8);
+    }
+
+    .status-text.success .status-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    }
+
+    .status-text.error .status-dot {
+      background: var(--error);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #0b1220;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow:
+        0 8px 20px rgba(37, 99, 235, 0.45),
+        0 0 0 1px rgba(191, 219, 254, 0.4);
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.12s ease-out,
+        filter 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn span.icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.16);
+      color: #dbeafe;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-ghost-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.85);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 13px 30px rgba(37, 99, 235, 0.6),
+        0 0 0 1px rgba(219, 234, 254, 0.72);
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow:
+        0 6px 14px rgba(37, 99, 235, 0.7),
+        0 0 0 1px rgba(191, 219, 254, 0.8);
+      filter: brightness(0.97);
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      cursor: default;
+      opacity: 0.75;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.6);
+      filter: grayscale(0.1);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 41, 55, 0.9);
+      border-color: rgba(148, 163, 184, 0.85);
+      color: #e5e7eb;
+      transform: translateY(-0.5px);
+    }
+
+    .btn-ghost:active {
+      transform: translateY(0);
+      background: rgba(31, 41, 55, 1);
+    }
+
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preview-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(148, 163, 184, 0.95);
+    }
+
+    .preview-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dimmed {
+      opacity: 0.65;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="card" aria-label="Форма для составления отчёта">
+      <header class="card-header">
+        <div class="title">Ежедневный отчёт</div>
+        <div class="badge" aria-hidden="true">
+          <span class="badge-dot"></span>
+          Готово к работе
+        </div>
+      </header>
+
+      <section class="content-grid" aria-label="Форма и предпросмотр отчёта">
+        <section class="panel" aria-label="Ввод данных">
+          <div class="panel-inner">
+            <div class="panel-title-row">
+              <div class="panel-title">Данные для отчёта</div>
+            </div>
+
+            <div class="fields">
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="date"><span>Отчёт за</span></label>
+                </div>
+                <input
+                  id="date"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9\\.]*"
+                  placeholder="например: 27.01.26"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="trips"><span>Выезда</span></label>
+                </div>
+                <input
+                  id="trips"
+                  type="text"
+                  inputmode="decimal"
+                  pattern="[0-9,]*"
+                  placeholder="например: 3,5"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="daily"><span>Ежедневная</span></label>
+                </div>
+                <input
+                  id="daily"
+                  type="text"
+                  inputmode="decimal"
+                  pattern="[0-9,]*"
+                  placeholder="например: 1,0"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="washed"><span>Вымыто</span></label>
+                </div>
+                <input id="washed" type="text" placeholder="например: 2 палаты, коридор" autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="note"><span>Примечание</span></label>
+                </div>
+                <input id="note" type="text" placeholder="например: замены по графику нет" autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label for="left-at"><span>Ушла в</span></label>
+                </div>
+                <div class="inline-group">
+                  <input id="left-at" type="time" />
+                  <button type="button" class="btn-ghost" data-time-shortcut="now">
+                    <span class="btn-ghost-dot"></span>
+                    Сейчас
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Предпросмотр и копирование отчёта">
+          <div class="panel-inner">
+            <div class="preview-header">
+              <div class="preview-title">Предпросмотр отчёта</div>
+            </div>
+
+            <textarea
+              id="report-output"
+              readonly
+              placeholder="Отчёт появится здесь по мере заполнения полей слева."
+              aria-label="Сформированный текст отчёта"
+            ></textarea>
+
+            <div class="footer-row">
+              <div class="status-text dimmed" id="status-line">
+                <span class="status-dot"></span>
+                Текст ещё не копировался
+              </div>
+              <div class="button-row">
+                <button type="button" class="btn-ghost" id="clear-fields">
+                  Очистить всё
+                </button>
+                <button type="button" class="btn" id="copy-report">
+                  <span class="icon">⧉</span>
+                  Скопировать отчёт
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      const fields = {
+        date: $("date"),
+        trips: $("trips"),
+        daily: $("daily"),
+        washed: $("washed"),
+        note: $("note"),
+        leftAt: $("left-at"),
+      };
+
+      const output = $("report-output");
+      const copyBtn = $("copy-report");
+      const clearBtn = $("clear-fields");
+      const statusLine = $("status-line");
+
+      function formatLine(label, value) {
+        if (!value) return "";
+        return label + " " + value;
+      }
+
+      function formatTime(value) {
+        if (!value) return "";
+        const [h, m] = value.split(":");
+        if (!h || !m) return value;
+        return h + ":" + m;
+      }
+
+      function buildReport() {
+        const lines = [];
+
+        const datePart = fields.date.value.trim();
+        if (datePart) {
+          lines.push("Отчёт за: " + datePart);
+        }
+
+        const tripsPart = fields.trips.value.trim();
+        if (tripsPart) {
+          lines.push("Выезда: " + tripsPart);
+        }
+
+        const dailyPart = fields.daily.value.trim();
+        if (dailyPart) {
+          lines.push("Ежедневная: " + dailyPart);
+        }
+
+        const washedPart = fields.washed.value.trim();
+        if (washedPart) {
+          lines.push("Вымыто: " + washedPart);
+        }
+
+        const notePart = fields.note.value.trim();
+        if (notePart) {
+          lines.push(notePart);
+        }
+
+        const leftAtRaw = fields.leftAt.value.trim();
+        const leftAt = formatTime(leftAtRaw);
+        if (leftAt) {
+          lines.push("Ушла в: " + leftAt);
+        }
+
+        // Каждая строка отчёта с новой строки без вывода символов "\n"
+        return lines.join("\n");
+      }
+
+      function updateOutput() {
+        const report = buildReport();
+        output.value = report;
+
+        setStatus("Текст ещё не копировался", "neutral");
+
+        copyBtn.disabled = !report;
+        copyBtn.setAttribute("aria-disabled", report ? "false" : "true");
+      }
+
+      function setStatus(message, type) {
+        statusLine.textContent = "";
+
+        const dot = document.createElement("span");
+        dot.className = "status-dot";
+
+        statusLine.classList.remove("success", "error", "dimmed");
+
+        if (type === "success") {
+          statusLine.classList.add("success");
+        } else if (type === "error") {
+          statusLine.classList.add("error");
+        } else {
+          statusLine.classList.add("dimmed");
+        }
+
+        const text = document.createTextNode(message);
+        statusLine.appendChild(dot);
+        statusLine.appendChild(text);
+      }
+
+      function openTelegramWithReport() {
+        const text = output.value;
+        if (!text) {
+          setStatus("Нечего отправлять — заполните хотя бы одно поле.", "error");
+          return;
+        }
+
+        // Номер телефона в формате для Telegram (без + и пробелов)
+        const phone = "79234882248";
+        const url = "tg://resolve?phone=" + phone + "&text=" + encodeURIComponent(text);
+
+        try {
+          window.location.href = url;
+          setStatus("Пробуем открыть Telegram с вашим отчётом.", "success");
+        } catch (e) {
+          setStatus("Не удалось открыть Telegram. Скопируйте текст вручную.", "error");
+        }
+      }
+
+      function setTimeNow() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, "0");
+        const m = String(now.getMinutes()).padStart(2, "0");
+        fields.leftAt.value = h + ":" + m;
+        updateOutput();
+      }
+
+      // Ограничения ввода
+      function restrictInputToRegex(element, regex) {
+        element.addEventListener("input", () => {
+          const start = element.selectionStart;
+          const end = element.selectionEnd;
+          const filtered = element.value.replace(regex, "");
+          if (filtered !== element.value) {
+            element.value = filtered;
+            element.setSelectionRange(start - 1, end - 1);
+          }
+          updateOutput();
+        });
+      }
+
+      // Отчёт за: только цифры и точка
+      restrictInputToRegex(fields.date, /[^0-9.]/g);
+      // Выезда: только цифры и запятая
+      restrictInputToRegex(fields.trips, /[^0-9,]/g);
+      // Ежедневная: только цифры и запятая
+      restrictInputToRegex(fields.daily, /[^0-9,]/g);
+
+      Object.values(fields).forEach((el) => {
+        // updateOutput уже вызывается внутри restrictInputToRegex для нужных полей
+        if (el !== fields.date && el !== fields.trips && el !== fields.daily) {
+          el.addEventListener("input", updateOutput);
+        }
+        el.addEventListener("change", updateOutput);
+      });
+
+      copyBtn.addEventListener("click", openTelegramWithReport);
+
+      clearBtn.addEventListener("click", () => {
+        Object.values(fields).forEach((el) => {
+          el.value = "";
+        });
+        updateOutput();
+        setStatus("Поля очищены.", "neutral");
+      });
+
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const daily = chip.getAttribute("data-daily");
+          const washed = chip.getAttribute("data-washed");
+          if (daily) {
+            fields.daily.value = daily;
+          }
+          if (washed) {
+            fields.washed.value = washed;
+          }
+          updateOutput();
+        });
+      });
+
+      document.querySelectorAll('[data-time-shortcut="now"]').forEach((btn) => {
+        btn.addEventListener("click", setTimeNow);
+      });
+
+      if (!fields.date.value) {
+        const today = new Date();
+        const d = String(today.getDate()).padStart(2, "0");
+        const m = String(today.getMonth() + 1).padStart(2, "0");
+        const y = String(today.getFullYear()).slice(-2);
+        fields.date.value = d + "." + m + "." + y;
+      }
+
+      updateOutput();
+    })();
+  </script>
+</body>
+</html>
+
